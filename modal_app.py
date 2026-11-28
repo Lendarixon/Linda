@@ -75,10 +75,11 @@ def quota_operation(operation:str,visitor:str,network:str,request_id:str|None=No
     sys.path.insert(0,'/root')
     from demo_quota import quota
     result=quota('/quota/checks.sqlite3',operation,visitor,network,request_id)
-    quota_vol.commit()
+    if operation != 'status':
+        quota_vol.commit()
     return result
 
-@app.function(image=web_image,max_containers=2,scaledown_window=60,timeout=600,secrets=[session_secret])
+@app.function(image=web_image,max_containers=2,scaledown_window=300,timeout=600,secrets=[session_secret])
 @modal.asgi_app()
 def web():
     import os,sys

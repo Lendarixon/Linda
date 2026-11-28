@@ -85,7 +85,7 @@ def create_api(page,quota_call,run_call,secret,stylize_call=None,redirect_to=Non
 
     @api.get('/health')
     def health():
-        return {'status':'ok','app_version':'2.5.0.6','model_version':'1.5.0','model_pack_version':'1.5.0','markup_version':'1.5.0','demo_revision':'public-2506-20261125','detectors':['loupe','assay'],'max_chars':MAX_CHARS,'max_uses':MAX_USES,'recommended_words':RECOMMENDED_WORDS,'supported_formats':SUPPORTED_FORMATS,'access_code_required':False,'stylize':stylize_call is not None}
+        return {'status':'ok','app_version':'2.6.0.0','model_version':'1.5.1','model_pack_version':'1.5.1','markup_version':'1.5.1','demo_revision':'public-2600-20261128','detectors':['loupe','assay'],'max_chars':MAX_CHARS,'max_uses':MAX_USES,'recommended_words':RECOMMENDED_WORDS,'supported_formats':SUPPORTED_FORMATS,'access_code_required':False,'stylize':stylize_call is not None}
 
     @api.get('/api/session')
     async def session(request:Request):
@@ -96,7 +96,7 @@ def create_api(page,quota_call,run_call,secret,stylize_call=None,redirect_to=Non
         if stylize_call is not None:
             try:sty=(await quota_call('status',visitor+'s',network+'s',None))['remaining']
             except Exception:sty=None
-        return response({**state,'visitor_token':token,'stylize_remaining':sty,'max_chars':MAX_CHARS,'min_words':MIN_WORDS,'max_uses':MAX_USES,'recommended_words':RECOMMENDED_WORDS,'supported_formats':SUPPORTED_FORMATS,'app_version':'2.5.0.6','model_pack_version':'1.5.0','markup_version':'1.5.0','quota_identity':'signed browser cookie with shared-network daily protection'},200,token)
+        return response({**state,'visitor_token':token,'stylize_remaining':sty,'max_chars':MAX_CHARS,'min_words':MIN_WORDS,'max_uses':MAX_USES,'recommended_words':RECOMMENDED_WORDS,'supported_formats':SUPPORTED_FORMATS,'app_version':'2.6.0.0','model_pack_version':'1.5.1','markup_version':'1.5.1','quota_identity':'signed browser cookie with shared-network daily protection'},200,token)
 
     @api.post('/api/detect')
     async def detect(request:Request):

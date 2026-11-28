@@ -198,10 +198,10 @@ def test_health_and_https_session(demo):
     data = response.json()
     assert data["status"] == "ok"
     assert data["detectors"] == ["loupe", "assay"]
-    assert data["app_version"] == "2.5.0.6"
-    assert data["markup_version"] == "1.5.0"
-    assert data["model_version"] == data["model_pack_version"] == "1.5.0"
-    assert data["demo_revision"] == "public-2506-20261125"
+    assert data["app_version"] == "2.6.0.0"
+    assert data["markup_version"] == "1.5.1"
+    assert data["model_version"] == data["model_pack_version"] == "1.5.1"
+    assert data["demo_revision"] == "public-2600-20261128"
     assert (data["max_chars"], data["max_uses"], data["access_code_required"]) == (6000, 12, False)
     assert data["supported_formats"] == ["txt", "md", "docx"]
     assert data["recommended_words"] == 300
