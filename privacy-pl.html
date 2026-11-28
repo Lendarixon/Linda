@@ -56,7 +56,22 @@
 
 <section>
   <h1>Polityka prywatności</h1>
-  <div class="card" style="margin-top:20px"><p>Linda Detector i Linda Probe nie wysyłają dokumentów ani telemetrii. Sieć służy tylko do pobierania modeli, aktualizacji i aktywacji klucza Polar. Kontakt: <a href='mailto:lindapro.support@proton.me'>lindapro.support@proton.me</a>.</p></div>
+  <div class="card" style="margin-top:20px"><p>Linda Detector i Linda Probe nie wysyłają dokumentów ani telemetrii. Sieć służy tylko do pobierania modeli, aktualizacji i aktywacji klucza Polar. Kontakt: <a href='mailto:lindapro.support@proton.me'>lindapro.support@proton.me</a>.</p>
+<div class="tbl-wrap" style="margin-top:20px">
+  <table>
+    <thead><tr><th>Nazwa</th><th>Typ</th><th>Kategoria</th><th>Cel i okres</th></tr></thead>
+    <tbody>
+      <tr><td><code>linda-site-theme</code></td><td>localStorage</td><td>Niezbędne</td><td>Zapisuje wybrany motyw (do wyczyszczenia).</td></tr>
+      <tr><td><code>linda_demo_language</code></td><td>localStorage</td><td>Niezbędne</td><td>Zapisuje język interfejsu demo (EN/RU/PL).</td></tr>
+      <tr><td><code>linda_demo_token</code></td><td>localStorage</td><td>Niezbędne</td><td>Podpisany token limitu demo (12 prób).</td></tr>
+      <tr><td><code>linda_demo_visitor</code></td><td>Cookie (HttpOnly, SameSite=None, Partitioned)</td><td>Niezbędne</td><td>Ochrona limitu demo na serwerze Modal (365 dni).</td></tr>
+      <tr><td><code>linda-consent</code></td><td>localStorage</td><td>Niezbędne</td><td>Zapisuje Twój wybór prywatności.</td></tr>
+      <tr><td><code>count.js</code> beacon</td><td>Modal beacon (US-East)</td><td>Opcjonalne (za zgodą)</td><td>Anonimowy licznik odwiedzin i kliknięć bez ciasteczek. Ładowany wyłącznie po wyrażeniu zgody.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div style="margin-top:16px"><button class="btn sm" type="button" data-open-consent>Ustawienia prywatności</button></div>
+</div>
 </section>
 
 </main>
@@ -92,6 +107,7 @@
         <a href="privacy-pl.html">Prywatność</a>
         <a href="terms-pl.html">Warunki</a>
         <a href="refund-pl.html">Zwroty</a>
+        <button class="foot-btn" type="button" data-open-consent>Ustawienia prywatności</button>
       </div>
     </div>
     <div class="foot-bottom">
@@ -100,6 +116,13 @@
     </div>
   </div>
 </footer>
+<div id="consent-bar" class="consent-bar" role="dialog" aria-label="Privacy" hidden>
+  <span class="consent-text">Używamy niezbędnej pamięci dla motywu, języka i limitu demo. Zezwolić na anonimowy licznik odwiedzin (bez ciasteczek i reklam)? <a href="privacy-pl.html">Prywatność</a></span>
+  <div class="consent-actions">
+    <button id="consent-necessary" class="btn sm" type="button">Tylko niezbędne</button>
+    <button id="consent-allow" class="btn sm" type="button">Zezwól na licznik</button>
+  </div>
+</div>
 <script src="site.js"></script>
 </body>
 </html>

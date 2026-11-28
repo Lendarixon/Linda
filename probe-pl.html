@@ -1,1 +1,156 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=probe-pl.html"><link rel="canonical" href="probe-pl.html"><title>Redirecting...</title><script>location.replace('probe-pl.html');</script></head><body><p>Moved to <a href="probe-pl.html">probe-pl.html</a>.</p></body></html>
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linda Probe: wyszukiwanie plików i OCR offline</title>
+  <meta name="description" content="Szybkie wyszukiwanie plików, FTS5, semantyka FAISS, OCR offline i wyszukiwanie zdjęć.">
+  <link rel="icon" href="assets/linda.png">
+  <link rel="stylesheet" href="fluent2.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="pl.html">
+      <img src="assets/linda.png" alt="Linda">
+      <strong>linda</strong>
+    </a>
+    <nav class="main" aria-label="Primary">
+      <div class="dropdown">
+        <button class="drop-btn" type="button" aria-expanded="false">Produkty ▾</button>
+        <div class="drop-menu">
+          <a class="drop-item" href="detector-pl.html"><strong>Linda Detector</strong><small>Wykrywanie tekstu AI (Loupe dla CPU i Assay dla GPU)</small></a>
+          <a class="drop-item" href="humanizer-pl.html"><strong>Humanizer</strong><small>Przeredagowanie tekstu w Linda Detector</small></a>
+          <a class="drop-item" href="authorship-pl.html"><strong>Linda Trace</strong><small>Porównanie stylu pisania z próbkami wzorcowymi</small></a>
+          <a class="drop-item" href="probe-pl.html"><strong>Linda Probe</strong><small>Wyszukiwanie plików, OCR offline i wyszukiwanie zdjęć</small></a>
+          <a class="drop-item" href="demo.html?lang=pl"><strong>Demo online</strong><small>Sprawdzanie plików TXT, MD i DOCX na serwerze</small></a>
+        </div>
+      </div>
+      <a class="nav-link" href="results-pl.html">Wyniki</a>
+      <a class="nav-link" href="pricing-pl.html">Licencje</a>
+      <a class="nav-link" href="business-pl.html">Dla firm</a>
+      <a class="nav-link" href="developers-pl.html">Dla programistów</a>
+      <a class="nav-link cta" href="downloads-pl.html">Pobierz</a>
+    </nav>
+    <div class="header-controls">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg></button>
+      <div class="lang-group" aria-label="Language"><a href="probe.html">EN</a><a href="probe-ru.html">RU</a><a href="probe-pl.html" class="active">PL</a></div>
+      <button id="burger-btn" class="icon-btn burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="detector-pl.html">Linda Detector</a>
+    <a href="humanizer-pl.html">Humanizer</a>
+    <a href="authorship-pl.html">Linda Trace</a>
+    <a href="probe-pl.html">Linda Probe</a>
+    <a href="demo.html?lang=pl">Demo online</a>
+    <a href="results-pl.html">Wyniki</a>
+    <a href="pricing-pl.html">Licencje</a>
+    <a href="business-pl.html">Dla firm</a>
+    <a href="developers-pl.html">Dla programistów</a>
+    <a href="downloads-pl.html">Pobierz</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <h1>Linda Probe</h1>
+    <p class="lead">Wyszukiwanie nazw (<50 ms) i słów (FTS5) za darmo. Pro dodaje wyszukiwanie semantyczne, OCR skanów, zdjęcia i 7-dniowy test offline.</p>
+    <div class="hero-actions">
+      <a class="btn teal" href="downloads-pl.html#probe">Pobierz Probe</a>
+      <a class="btn" href="https://github.com/Lendarixon/Linda-Probe" target="_blank" rel="noopener">GitHub i CLI</a>
+    </div>
+  </div>
+  <div class="shot-frame"><img src="assets/probe-search-en.png" alt="Linda Probe interface"></div>
+</section>
+
+<section>
+  <h2>Free vs Pro i wymagania sprzętowe</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Parametr</th><th>Free</th><th>Pro</th></tr></thead>
+      <tbody>
+        <tr><td>Wyszukiwanie</td><td>Nazwy (<50 ms), FTS5 (.docx, .xlsx, .pptx, .pdf tekst, .zip), duplikaty</td><td>+ semantyka FAISS, OCR offline (RapidOCR, Tesseract, linda-ocr), zdjęcia CLIP</td></tr>
+        <tr><td>Pobieranie modeli</td><td>0 MB</td><td>Semantyka ~470 MB, OCR ~5–20 MB, Zdjęcia ~600 MB (~1.1 GB łącznie)</td></tr>
+        <tr><td>CPU / RAM</td><td>2+ cores, 4 GB RAM</td><td>4+ rdzenie, 8 GB RAM (16 GB dla dużych baz)</td></tr>
+        <tr><td>GPU</td><td>Niewymagane</td><td>Działa na CPU; opcjonalnie GPU DirectX 12 lub CUDA (4+ GB) przyspiesza OCR i CLIP</td></tr>
+        <tr><td>Dysk</td><td>500 MB + 5–65 MB index</td><td>2–4 GB (SSD recommended)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Szybkość i porównanie</h2>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card"><div class="stat-num">&lt;50 ms</div><p>Wyszukiwanie nazw (zwykle 1–15 ms)</p></div>
+    <div class="card"><div class="stat-num">14–29 ms</div><p>Zapytanie na 960 fragmentach</p></div>
+    <div class="card"><div class="stat-num">0.0358</div><p>CER modelu linda-ocr na 5000 liniach</p></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Filename</th><th>Content &amp; Archives</th><th>Offline Scan OCR</th><th>Semantic &amp; Photo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Linda Probe</strong></td><td>&lt;50 ms</td><td>FTS5 (.docx, .xlsx, .pptx, .pdf, .zip)</td><td>Yes (Pro)</td><td>Yes (Pro: E5 + CLIP)</td></tr>
+        <tr><td>Everything 1.4 / 1.5</td><td>Instant</td><td>1.5 Beta only</td><td>No</td><td>No</td></tr>
+        <tr><td>DocFetcher</td><td>Indexed</td><td>Yes</td><td>No</td><td>No</td></tr>
+        <tr><td>Copernic / dtSearch / Recoll</td><td>Indexed</td><td>Yes</td><td>Paid / external</td><td>No CLIP photos</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a class="brand" href="pl.html"><img src="assets/linda.png" alt="Linda"><strong>linda</strong></a>
+        <p class="small" style="margin-top:10px">Lokalne aplikacje Windows do analizy tekstu i wyszukiwania plików. Operator: Vladyslav Manzyuk, Polska.</p>
+        <p class="small"><a href="mailto:lindapro.support@proton.me">lindapro.support@proton.me</a></p>
+      </div>
+      <div class="foot-col">
+        <h4>Aplikacje</h4>
+        <a href="detector-pl.html">Linda Detector</a>
+        <a href="humanizer-pl.html">Humanizer</a>
+        <a href="authorship-pl.html">Linda Trace</a>
+        <a href="probe-pl.html">Linda Probe</a>
+      </div>
+      <div class="foot-col">
+        <h4>Dokumentacja</h4>
+        <a href="downloads-pl.html">Pobierz</a>
+        <a href="updates-pl.html">Wydania</a>
+        <a href="results-pl.html">Wyniki</a>
+        <a href="developers-pl.html">Dla programistów</a>
+        <a href="faq-pl.html">Pytania</a>
+      </div>
+      <div class="foot-col">
+        <h4>Prawo</h4>
+        <a href="pricing-pl.html">Licencje</a>
+        <a href="business-pl.html">Dla firm</a>
+        <a href="trust-pl.html">Bezpieczeństwo</a>
+        <a href="privacy-pl.html">Prywatność</a>
+        <a href="terms-pl.html">Warunki</a>
+        <a href="refund-pl.html">Zwroty</a>
+        <button class="foot-btn" type="button" data-open-consent>Ustawienia prywatności</button>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Linda. App 2.6.0.0, Pack 1.5.1. Probe 2.0.0.</span>
+      <span><a href="https://github.com/Lendarixon/Linda" target="_blank" rel="noopener">GitHub: Linda</a> · <a href="https://github.com/Lendarixon/Linda-Probe" target="_blank" rel="noopener">GitHub: Linda-Probe</a> · <a href="https://doi.org/10.5281/zenodo.24430711" target="_blank" rel="noopener">Zenodo DOI</a></span>
+    </div>
+  </div>
+</footer>
+<div id="consent-bar" class="consent-bar" role="dialog" aria-label="Privacy" hidden>
+  <span class="consent-text">Używamy niezbędnej pamięci dla motywu, języka i limitu demo. Zezwolić na anonimowy licznik odwiedzin (bez ciasteczek i reklam)? <a href="privacy-pl.html">Prywatność</a></span>
+  <div class="consent-actions">
+    <button id="consent-necessary" class="btn sm" type="button">Tylko niezbędne</button>
+    <button id="consent-allow" class="btn sm" type="button">Zezwól na licznik</button>
+  </div>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

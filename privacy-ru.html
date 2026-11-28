@@ -56,7 +56,22 @@
 
 <section>
   <h1>Политика приватности</h1>
-  <div class="card" style="margin-top:20px"><p>Linda Detector и Linda Probe не отправляют документы в облако и не собирают телеметрию. Сеть используется только для загрузки моделей, обновлений и проверки ключа через Polar. Контакт: <a href='mailto:lindapro.support@proton.me'>lindapro.support@proton.me</a>.</p></div>
+  <div class="card" style="margin-top:20px"><p>Linda Detector и Linda Probe не отправляют документы в облако и не собирают телеметрию. Сеть используется только для загрузки моделей, обновлений и проверки ключа через Polar. Контакт: <a href='mailto:lindapro.support@proton.me'>lindapro.support@proton.me</a>.</p>
+<div class="tbl-wrap" style="margin-top:20px">
+  <table>
+    <thead><tr><th>Имя</th><th>Тип</th><th>Категория</th><th>Назначение и срок</th></tr></thead>
+    <tbody>
+      <tr><td><code>linda-site-theme</code></td><td>localStorage</td><td>Необходимое</td><td>Хранит выбранную тему (до очистки браузера).</td></tr>
+      <tr><td><code>linda_demo_language</code></td><td>localStorage</td><td>Необходимое</td><td>Хранит язык интерфейса демо (EN/RU/PL).</td></tr>
+      <tr><td><code>linda_demo_token</code></td><td>localStorage</td><td>Необходимое</td><td>Подписанный токен квоты демо (12 проверок).</td></tr>
+      <tr><td><code>linda_demo_visitor</code></td><td>Cookie (HttpOnly, SameSite=None, Partitioned)</td><td>Необходимое</td><td>Защита квоты демо на сервере Modal (365 дней).</td></tr>
+      <tr><td><code>linda-consent</code></td><td>localStorage</td><td>Необходимое</td><td>Хранит ваш выбор приватности.</td></tr>
+      <tr><td><code>count.js</code> beacon</td><td>Modal beacon (US-East)</td><td>Опционально (по согласию)</td><td>Агрегированный счётчик просмотров и кликов без кук и ID. Загружается только после согласия.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div style="margin-top:16px"><button class="btn sm" type="button" data-open-consent>Настройки приватности</button></div>
+</div>
 </section>
 
 </main>
@@ -92,6 +107,7 @@
         <a href="privacy-ru.html">Приватность</a>
         <a href="terms-ru.html">Условия</a>
         <a href="refund-ru.html">Возврат</a>
+        <button class="foot-btn" type="button" data-open-consent>Настройки приватности</button>
       </div>
     </div>
     <div class="foot-bottom">
@@ -100,6 +116,13 @@
     </div>
   </div>
 </footer>
+<div id="consent-bar" class="consent-bar" role="dialog" aria-label="Privacy" hidden>
+  <span class="consent-text">Мы используем техническое хранилище для темы, языка и лимита демо. Разрешить анонимный счётчик посещений (без кук и рекламы)? <a href="privacy-ru.html">Приватность</a></span>
+  <div class="consent-actions">
+    <button id="consent-necessary" class="btn sm" type="button">Только необходимые</button>
+    <button id="consent-allow" class="btn sm" type="button">Разрешить счётчик</button>
+  </div>
+</div>
 <script src="site.js"></script>
 </body>
 </html>

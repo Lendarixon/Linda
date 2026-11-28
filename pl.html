@@ -155,6 +155,7 @@
         <a href="privacy-pl.html">Prywatność</a>
         <a href="terms-pl.html">Warunki</a>
         <a href="refund-pl.html">Zwroty</a>
+        <button class="foot-btn" type="button" data-open-consent>Ustawienia prywatności</button>
       </div>
     </div>
     <div class="foot-bottom">
@@ -163,6 +164,13 @@
     </div>
   </div>
 </footer>
+<div id="consent-bar" class="consent-bar" role="dialog" aria-label="Privacy" hidden>
+  <span class="consent-text">Używamy niezbędnej pamięci dla motywu, języka i limitu demo. Zezwolić na anonimowy licznik odwiedzin (bez ciasteczek i reklam)? <a href="privacy-pl.html">Prywatność</a></span>
+  <div class="consent-actions">
+    <button id="consent-necessary" class="btn sm" type="button">Tylko niezbędne</button>
+    <button id="consent-allow" class="btn sm" type="button">Zezwól na licznik</button>
+  </div>
+</div>
 <script src="site.js"></script>
 </body>
 </html>

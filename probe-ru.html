@@ -1,1 +1,156 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=probe-ru.html"><link rel="canonical" href="probe-ru.html"><title>Redirecting...</title><script>location.replace('probe-ru.html');</script></head><body><p>Moved to <a href="probe-ru.html">probe-ru.html</a>.</p></body></html>
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linda Probe: поиск по файлам и офлайн-OCR</title>
+  <meta name="description" content="Быстрый поиск по файлам, FTS5, семантика FAISS, офлайн-OCR и поиск по фото.">
+  <link rel="icon" href="assets/linda.png">
+  <link rel="stylesheet" href="fluent2.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="ru.html">
+      <img src="assets/linda.png" alt="Linda">
+      <strong>linda</strong>
+    </a>
+    <nav class="main" aria-label="Primary">
+      <div class="dropdown">
+        <button class="drop-btn" type="button" aria-expanded="false">Продукты ▾</button>
+        <div class="drop-menu">
+          <a class="drop-item" href="detector-ru.html"><strong>Linda Detector</strong><small>Проверка текста на ИИ (Loupe для CPU и Assay для GPU)</small></a>
+          <a class="drop-item" href="humanizer-ru.html"><strong>Humanizer</strong><small>Редактирование текста внутри Linda Detector</small></a>
+          <a class="drop-item" href="authorship-ru.html"><strong>Linda Trace</strong><small>Сравнение стиля письма с контрольными образцами</small></a>
+          <a class="drop-item" href="probe-ru.html"><strong>Linda Probe</strong><small>Поиск по файлам, офлайн-OCR и поиск по фото</small></a>
+          <a class="drop-item" href="demo.html?lang=ru"><strong>Онлайн-демо</strong><small>Проверка файлов TXT, MD и DOCX на сервере</small></a>
+        </div>
+      </div>
+      <a class="nav-link" href="results-ru.html">Замеры</a>
+      <a class="nav-link" href="pricing-ru.html">Лицензии</a>
+      <a class="nav-link" href="business-ru.html">Компаниям</a>
+      <a class="nav-link" href="developers-ru.html">Разработчикам</a>
+      <a class="nav-link cta" href="downloads-ru.html">Скачать</a>
+    </nav>
+    <div class="header-controls">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg></button>
+      <div class="lang-group" aria-label="Language"><a href="probe.html">EN</a><a href="probe-ru.html" class="active">RU</a><a href="probe-pl.html">PL</a></div>
+      <button id="burger-btn" class="icon-btn burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="detector-ru.html">Linda Detector</a>
+    <a href="humanizer-ru.html">Humanizer</a>
+    <a href="authorship-ru.html">Linda Trace</a>
+    <a href="probe-ru.html">Linda Probe</a>
+    <a href="demo.html?lang=ru">Онлайн-демо</a>
+    <a href="results-ru.html">Замеры</a>
+    <a href="pricing-ru.html">Лицензии</a>
+    <a href="business-ru.html">Компаниям</a>
+    <a href="developers-ru.html">Разработчикам</a>
+    <a href="downloads-ru.html">Скачать</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <h1>Linda Probe</h1>
+    <p class="lead">Поиск по именам (<50 мс) и словам (FTS5) бесплатно. Pro добавляет семантический поиск, офлайн-OCR для сканов, поиск по фото и 7-дневный триал.</p>
+    <div class="hero-actions">
+      <a class="btn teal" href="downloads-ru.html#probe">Скачать Probe</a>
+      <a class="btn" href="https://github.com/Lendarixon/Linda-Probe" target="_blank" rel="noopener">GitHub и CLI</a>
+    </div>
+  </div>
+  <div class="shot-frame"><img src="assets/probe-search-en.png" alt="Linda Probe interface"></div>
+</section>
+
+<section>
+  <h2>Free vs Pro и требования к ПК</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Параметр</th><th>Free</th><th>Pro</th></tr></thead>
+      <tbody>
+        <tr><td>Поиск</td><td>Имена (<50 мс), FTS5 (.docx, .xlsx, .pptx, .pdf текст, .zip), дубли</td><td>+ семантика FAISS, офлайн-OCR (RapidOCR, Tesseract, linda-ocr), поиск по фото CLIP</td></tr>
+        <tr><td>Скачивание моделей</td><td>0 MB</td><td>Семантика ~470 МБ, OCR ~5–20 МБ, Фото ~600 МБ (~1.1 ГБ всего)</td></tr>
+        <tr><td>CPU / RAM</td><td>2+ cores, 4 GB RAM</td><td>4+ ядра, 8 ГБ ОЗУ (16 ГБ для больших баз)</td></tr>
+        <tr><td>GPU</td><td>Не требуется</td><td>Работает на CPU; опционально DirectX 12 или CUDA GPU (4+ ГБ) ускоряет OCR и CLIP</td></tr>
+        <tr><td>Диск</td><td>500 MB + 5–65 MB index</td><td>2–4 GB (SSD recommended)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Скорость и сравнение</h2>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card"><div class="stat-num">&lt;50 ms</div><p>Поиск по именам (обычно 1–15 мс)</p></div>
+    <div class="card"><div class="stat-num">14–29 ms</div><p>Тёплый запрос на 960 фрагментах</p></div>
+    <div class="card"><div class="stat-num">0.0358</div><p>CER модели linda-ocr на 5000 строках</p></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Filename</th><th>Content &amp; Archives</th><th>Offline Scan OCR</th><th>Semantic &amp; Photo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Linda Probe</strong></td><td>&lt;50 ms</td><td>FTS5 (.docx, .xlsx, .pptx, .pdf, .zip)</td><td>Yes (Pro)</td><td>Yes (Pro: E5 + CLIP)</td></tr>
+        <tr><td>Everything 1.4 / 1.5</td><td>Instant</td><td>1.5 Beta only</td><td>No</td><td>No</td></tr>
+        <tr><td>DocFetcher</td><td>Indexed</td><td>Yes</td><td>No</td><td>No</td></tr>
+        <tr><td>Copernic / dtSearch / Recoll</td><td>Indexed</td><td>Yes</td><td>Paid / external</td><td>No CLIP photos</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a class="brand" href="ru.html"><img src="assets/linda.png" alt="Linda"><strong>linda</strong></a>
+        <p class="small" style="margin-top:10px">Локальные приложения для Windows. Разработчик: Владислав Манзюк, Польша.</p>
+        <p class="small"><a href="mailto:lindapro.support@proton.me">lindapro.support@proton.me</a></p>
+      </div>
+      <div class="foot-col">
+        <h4>Приложения</h4>
+        <a href="detector-ru.html">Linda Detector</a>
+        <a href="humanizer-ru.html">Humanizer</a>
+        <a href="authorship-ru.html">Linda Trace</a>
+        <a href="probe-ru.html">Linda Probe</a>
+      </div>
+      <div class="foot-col">
+        <h4>Материалы</h4>
+        <a href="downloads-ru.html">Скачать</a>
+        <a href="updates-ru.html">Обновления</a>
+        <a href="results-ru.html">Замеры</a>
+        <a href="developers-ru.html">Разработчикам</a>
+        <a href="faq-ru.html">Вопросы</a>
+      </div>
+      <div class="foot-col">
+        <h4>Документы</h4>
+        <a href="pricing-ru.html">Лицензии</a>
+        <a href="business-ru.html">Компаниям</a>
+        <a href="trust-ru.html">Безопасность</a>
+        <a href="privacy-ru.html">Приватность</a>
+        <a href="terms-ru.html">Условия</a>
+        <a href="refund-ru.html">Возврат</a>
+        <button class="foot-btn" type="button" data-open-consent>Настройки приватности</button>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Linda. App 2.6.0.0, Pack 1.5.1. Probe 2.0.0.</span>
+      <span><a href="https://github.com/Lendarixon/Linda" target="_blank" rel="noopener">GitHub: Linda</a> · <a href="https://github.com/Lendarixon/Linda-Probe" target="_blank" rel="noopener">GitHub: Linda-Probe</a> · <a href="https://doi.org/10.5281/zenodo.24430711" target="_blank" rel="noopener">Zenodo DOI</a></span>
+    </div>
+  </div>
+</footer>
+<div id="consent-bar" class="consent-bar" role="dialog" aria-label="Privacy" hidden>
+  <span class="consent-text">Мы используем техническое хранилище для темы, языка и лимита демо. Разрешить анонимный счётчик посещений (без кук и рекламы)? <a href="privacy-ru.html">Приватность</a></span>
+  <div class="consent-actions">
+    <button id="consent-necessary" class="btn sm" type="button">Только необходимые</button>
+    <button id="consent-allow" class="btn sm" type="button">Разрешить счётчик</button>
+  </div>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

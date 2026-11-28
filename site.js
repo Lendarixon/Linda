@@ -121,4 +121,48 @@
       resultBox.innerHTML = checkBtn.getAttribute("data-preview-msg") || "";
     });
   }
+
+  // EU Opt-in Consent for count.js
+  const consentBar = document.getElementById("consent-bar");
+  const loadCounter = () => {
+    if (document.getElementById("linda-count-script")) return;
+    const sc = document.createElement("script");
+    sc.id = "linda-count-script";
+    sc.src = "count.js";
+    sc.defer = true;
+    document.head.appendChild(sc);
+  };
+  let choice = null;
+  try { choice = localStorage.getItem("linda-consent"); } catch {}
+  if (choice === "all") {
+    try { localStorage.removeItem("linda-nocount"); } catch {}
+    loadCounter();
+  } else if (choice === "necessary") {
+    try { localStorage.setItem("linda-nocount", "1"); } catch {}
+  } else if (consentBar) {
+    consentBar.hidden = false;
+  }
+
+  document.getElementById("consent-necessary")?.addEventListener("click", () => {
+    try {
+      localStorage.setItem("linda-consent", "necessary");
+      localStorage.setItem("linda-nocount", "1");
+    } catch {}
+    if (consentBar) consentBar.hidden = true;
+  });
+
+  document.getElementById("consent-allow")?.addEventListener("click", () => {
+    try {
+      localStorage.setItem("linda-consent", "all");
+      localStorage.removeItem("linda-nocount");
+    } catch {}
+    if (consentBar) consentBar.hidden = true;
+    loadCounter();
+  });
+
+  document.querySelectorAll("[data-open-consent]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (consentBar) consentBar.hidden = false;
+    });
+  });
 })();
