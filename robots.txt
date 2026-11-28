@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lendarixon.github.io/Linda/sitemap.xml

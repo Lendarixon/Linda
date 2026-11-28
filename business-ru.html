@@ -1,58 +1,114 @@
-<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script data-linda-theme-init>(function(){var t='dark';try{var s=localStorage.getItem('linda-site-theme');if(s!=='light'&&s!=='dark')s=localStorage.getItem('linda-theme');if(s==='light'||s==='dark')t=s;}catch(e){}document.documentElement.dataset.theme=t;})();</script>
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Для компаний — Linda</title>
+  <meta name="description" content="Локальная обработка по GDPR/RODO, счета Polar с НДС, 14-дневный пилот.">
+  <link rel="icon" href="assets/linda.png">
+  <link rel="stylesheet" href="fluent2.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="ru.html">
+      <img src="assets/linda.png" alt="Linda">
+      <strong>linda</strong>
+    </a>
+    <nav class="main" aria-label="Primary">
+      <div class="dropdown">
+        <button class="drop-btn" type="button" aria-expanded="false">Продукты ▾</button>
+        <div class="drop-menu">
+          <a class="drop-item" href="detector-ru.html"><strong>Linda Detector</strong><small>Проверка текста на ИИ (Loupe для CPU и Assay для GPU)</small></a>
+          <a class="drop-item" href="humanizer-ru.html"><strong>Humanizer</strong><small>Редактирование текста внутри Linda Detector</small></a>
+          <a class="drop-item" href="authorship-ru.html"><strong>Linda Trace</strong><small>Сравнение стиля письма с контрольными образцами</small></a>
+          <a class="drop-item" href="probe-ru.html"><strong>Linda Probe</strong><small>Поиск по файлам, офлайн-OCR и поиск по фото</small></a>
+          <a class="drop-item" href="demo.html?lang=ru"><strong>Онлайн-демо</strong><small>Проверка файлов TXT, MD и DOCX на сервере</small></a>
+        </div>
+      </div>
+      <a class="nav-link" href="results-ru.html">Замеры</a>
+      <a class="nav-link" href="pricing-ru.html">Лицензии</a>
+      <a class="nav-link" href="business-ru.html" aria-current="page">Компаниям</a>
+      <a class="nav-link" href="developers-ru.html">Разработчикам</a>
+      <a class="nav-link cta" href="downloads-ru.html">Скачать</a>
+    </nav>
+    <div class="header-controls">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg></button>
+      <div class="lang-group" aria-label="Language"><a href="business.html">EN</a><a href="business-ru.html" class="active">RU</a><a href="business-pl.html">PL</a></div>
+      <button id="burger-btn" class="icon-btn burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="detector-ru.html">Linda Detector</a>
+    <a href="humanizer-ru.html">Humanizer</a>
+    <a href="authorship-ru.html">Linda Trace</a>
+    <a href="probe-ru.html">Linda Probe</a>
+    <a href="demo.html?lang=ru">Онлайн-демо</a>
+    <a href="results-ru.html">Замеры</a>
+    <a href="pricing-ru.html">Лицензии</a>
+    <a href="business-ru.html">Компаниям</a>
+    <a href="developers-ru.html">Разработчикам</a>
+    <a href="downloads-ru.html">Скачать</a>
+  </div>
+</header>
 
-<title>Для организаций — Linda</title><meta name="description" content="Linda для команд, школ и компаний: локальная проверка текстов на ИИ в Windows, коммерческая лицензия, бесплатная проба на 14 дней и документы для пилота.">
+<main class="wrap">
 
-<link rel="alternate" hreflang="en" href="https://lendarixon.github.io/Linda/business.html">
-<link rel="alternate" hreflang="ru" href="https://lendarixon.github.io/Linda/business-ru.html">
-<link rel="alternate" hreflang="pl" href="https://lendarixon.github.io/Linda/business-pl.html">
-<link rel="alternate" hreflang="x-default" href="https://lendarixon.github.io/Linda/business.html">
-<meta property="og:type" content="website"><meta property="og:title" content="Для организаций — Linda"><meta property="og:description" content="Linda для команд, школ и компаний: локальная проверка текстов на ИИ в Windows, коммерческая лицензия, бесплатная проба на 14 дней и документы для пилота.">
-<meta property="og:url" content="https://lendarixon.github.io/Linda/business-ru.html"><meta property="og:image" content="https://lendarixon.github.io/Linda/assets/og_image.png"><meta property="og:locale" content="ru_RU">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Для организаций — Linda"><meta name="twitter:description" content="Linda для команд, школ и компаний: локальная проверка текстов на ИИ в Windows, коммерческая лицензия, бесплатная проба на 14 дней и документы для пилота.">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Linda", "operatingSystem": "Windows 10/11", "applicationCategory": "UtilitiesApplication", "inLanguage": "ru", "description": "Linda — локальные детекторы ИИ-текстов Linda Assay и Linda Loupe, работающие на вашем компьютере, без отправки текстов. Бесплатно для личного использования; находит 81% текстов после «гуманизаторов».", "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "price": "10", "priceCurrency": "USD"}]}</script>
-<link rel="icon" href="assets/linda.png"><script src="suite.js?v=ffbea9073a" defer></script><link rel="canonical" href="https://lendarixon.github.io/Linda/business-ru.html"><link rel="stylesheet" href="linda.css?v=19eb33cd1d"></head><body>
+<section>
+  <h1>Для команд, юридических фирм и вузов</h1>
+  <p class="lead">Анализ текстов, индексация файлов и OCR выполняются локально на рабочих станциях Windows.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="pricing-ru.html">Смотреть лицензии</a>
+    <a class="btn" href="mailto:lindapro.support@proton.me">lindapro.support@proton.me</a>
+  </div>
+</section>
+<section class="grid g3">
+  <div class="card"><h3>GDPR / RODO</h3><p>В сеть уходят только проверка ключа и обновления. Содержимое документов не передаётся.</p></div>
+  <div class="card"><h3>Polar VAT / NIP</h3><p>Polar выступает Merchant of Record и автоматически выставляет счета.</p></div>
+  <div class="card"><h3>14-дневный пилот</h3><p>Тестируйте Linda Detector в работе 14 дней (<a href='pilot-en.pdf'>Pilot PDF</a>).</p></div>
+</section>
 
-<a class="skip-link" href="#main-content">К содержимому</a><header class="suite-header"><div class="header-inner"><a class="brand" href="ru.html" aria-label="Linda"><span class="brand-mark app-tile is-detector" aria-hidden="true"><img src="assets/detector-glyph.svg" alt="" width="20" height="16"></span><span>linda</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="suite-nav" aria-label="Меню">☰ <span>Меню</span></button><nav id="suite-nav" aria-label="Linda"><a href="ru.html#products">Продукты</a><a href="results-ru.html">Результаты</a><a href="pricing-ru.html">Цены и лицензии</a><a href="business-ru.html">Для бизнеса</a><a href="downloads-ru.html">Скачать</a><a class="nav-demo" href="https://lendarixon.github.io/Linda/demo.html?lang=ru">Демо онлайн</a></nav><div class="header-controls"><button class="theme-toggle" type="button" aria-label="Переключить тему">◐</button><div class="language-switch" aria-label="Language"><a href="business.html" lang="en" hreflang="en">EN</a><a href="business-ru.html" lang="ru" hreflang="ru" aria-current="true">RU</a><a href="business-pl.html" lang="pl" hreflang="pl">PL</a></div></div></div></header>
-<main id="main-content" tabindex="-1">
-<section id="business"><div class="wrap"><h1>Для команд, школ и компаний</h1><aside class="suite-license-note"><p>Проверка в Loupe и Assay. Для Humanizer и Trace нужна платная лицензия, в том числе при личном использовании.</p><p>Лицензия относится к конкретному приложению. Ключ Linda Detector не открывает Probe Pro, а ключ Probe не открывает инструменты Detector.</p><a class="text-link" href="pricing-ru.html">Лицензии<span aria-hidden="true">↗</span></a></aside><p class="sub">Две задачи — две программы: проверить тексты на признаки ИИ или найти документ по словам внутри. Наружу ничего не уходит.</p><div class="grid g2 business-tracks"><div class="panel neutral tone-1"><h3>Проверка текстов — Detector</h3><ul><li>Проверьте папку резюме, сочинений или отчётов пакетом и выгрузите результат в CSV.</li><li>Одна лицензия открывает Detector, Humanizer и Trace; Team — до 10 человек.</li></ul></div><div class="panel neutral tone-3"><h3>Поиск документов — Probe</h3><ul><li>Поиск внутри счетов, договоров и сканов, включая распознавание текста в отсканированных PDF.</li><li>Team — до 20 устройств, документы остаются на компьютерах.</li></ul></div></div>
-<div class="grid g3 business-features"><div class="panel neutral feature-batch tone-1"><span class="feat-for">Detector</span><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M11 8h11l6 6v16H11Zm11 0v6h6M7 4h11M7 4v22M15 19h9m-9 5h9"/></svg><h3>Пакетная проверка и выгрузка в CSV</h3><p>Перетащите файлы PDF, DOCX, TXT или MD — программа проверит их по очереди и выгрузит результаты в CSV-таблицу для отчёта.</p></div><div class="panel neutral feature-comparison tone-3"><span class="feat-for">Detector · Trace</span><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h11v22H3Zm15 0h11v22H18ZM6 10h5m-5 4h5m-5 4h5m10-8h5m-5 4h5m-5 4h5"/></svg><h3>Сравнение документов</h3><p>Две версии рядом: общие фрагменты подсвечены, и у каждой своя оценка — написано человеком, ИИ или смешанно.</p></div><div class="panel neutral feature-privacy tone-1"><span class="feat-for">Detector</span><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="14" width="20" height="15"/><path d="M10 14V9a6 6 0 0 1 12 0v5m-6 6v4"/></svg><h3>История хранится у вас</h3><p>Каждая проверка сохраняется с текстом и результатом только на вашем компьютере. Есть папки, поиск, сортировка, массовое удаление и автоочистка через 30, 90 или 365 дней — или можно отключить совсем.</p></div></div><div class="grid g2 business-plans"><div class="panel plan-org tone-2"><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 29V4h14v25m0-15h8v15M3 29h26M9 9h2m3 0h2M9 14h2m3 0h2M9 19h2m3 0h2M9 24h2m3 0h2m7-5h1m-1 5h1"/></svg><h3>Лицензия <span class="semantic-label label-org">Organization</span></h3><div class="price">$500 <small>в год</small></div><p>Одна организация, одна площадка, до 200 устройств; все обновления оплаченного года. Годовая платная подписка продлевается до отмены. Анализ локальный; состояние лицензии кэшируется офлайн и периодически проверяется в сети. Бесплатная коммерческая проба длится 14 календарных дней с первого запуска, без платного ключа, регистрации и автоматического списания. Срок указан в лицензии, программа не отсчитывает его. После срока для коммерческого использования нужна платная лицензия. Личное некоммерческое использование бесплатно без ограничения срока.</p><div class="btns"><a class="btn plan-org" href="pricing-ru.html?app=detector">Выбрать лицензию</a><a class="btn sec" href="mailto:lindapro.support@proton.me">Спросить про OEM / B2B</a></div></div><div class="panel plan-org plan-team tone-2"><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M3 29v-6a9 9 0 0 1 18 0v6m1-25a5 5 0 0 1 0 10m2 5a7 7 0 0 1 5 7v3"/></svg><h3>Лицензия <span class="semantic-label label-team">Team</span></h3><div class="price">$30 <small>один раз</small></div><p>Для команды: до 10 пользователей · до 20 устройств.</p><div class="btns"><a class="btn sec" href="pricing-ru.html?app=detector">Выбрать лицензию</a></div></div></div>
-<div class="panel neutral feature-gdpr tone-1"><span class="feat-for">Detector и Probe</span><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16 3 27 7v8c0 7-5 12-11 14C10 27 5 22 5 15V7Z"/><path d="m11 16 4 4 7-8"/></svg><h3>Персональные данные остаются у вас (GDPR)</h3><p>Настольные приложения обрабатывают тексты и файлы локально, а содержимое документов не отправляется продавцу — продавец не получает и не обрабатывает персональные данные из проверяемых документов, например из резюме. Сеть используется только для загрузки моделей, проверки обновлений и активации лицензии (ключ и идентификаторы устройства). Онлайн-демо устроено иначе: оно отправляет текст на сервер, поэтому не используйте его для персональных данных. Компании могут отметить в оформлении заказа Polar пункт «покупка для бизнеса» и указать номер НДС (NIP в Польше) — счёт придёт с этими данными.</p></div><div class="panel neutral feature-business tone-1"><span class="feat-for">Detector и Probe</span><svg class="tile-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M11 3v7m10-7v7M7 10h18v5a9 9 0 0 1-18 0Zm9 14v6"/></svg><h3>OEM, white-label, эксклюзивные права, калибровка под вас</h3><p>Если вам нужна интеграция Linda в LMS, систему антиплагиата или HR-сервис, дообучение на ваших текстах или эксклюзивные права — напишите на <a href="mailto:lindapro.support@proton.me">lindapro.support@proton.me</a>. Расскажите о задаче, объёмах и вашей инфраструктуре.</p></div>
-<div class="shots">
-<figure class="shot" style="margin:0"><a href="assets/shot-app-ru.png" aria-label="Открыть изображение полностью: Окно приложения: вердикт и цветовая карта"><img src="assets/shot-app-ru.png" alt="Окно приложения: вердикт и цветовая карта" loading="lazy"></a><figcaption>Окно приложения: вердикт и цветовая карта</figcaption></figure>
-<figure class="shot" style="margin:0"><a href="assets/shot-report-ru.png" aria-label="Открыть изображение полностью: PDF-отчёт с графиками"><img src="assets/shot-report-ru.png" alt="PDF-отчёт с графиками" loading="lazy"></a><figcaption>PDF-отчёт с графиками</figcaption></figure>
-</div>
-<div class="btns"><a class="btn acc" href="https://get.microsoft.com/installer/download/9NP66G69BQPN?referrer=appbadge">Скачать бесплатно для Windows</a><a class="btn sec" href="https://github.com/Lendarixon/Linda/releases/latest">Другой способ: установщик с GitHub</a><a class="btn sec" href="pricing-ru.html">Цены</a></div>
-</div></section>
-<script>
-(function(){
-try{
-  var lb=document.createElement("div");lb.id="lb";lb.innerHTML='<button type="button" aria-label="Close">&times;</button>';document.body.appendChild(lb);
-  function lbClose(back){if(!lb.classList.contains("on"))return;lb.classList.remove("on");if(back!==true&&history.state&&history.state.lb){history.back();}}
-  document.querySelectorAll(".shot a, .hero-shot a").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var img=lb.querySelector("img")||document.createElement("img");img.src=a.getAttribute("href");img.alt=a.querySelector("img").alt;lb.appendChild(img);lb.classList.add("on");try{history.pushState({lb:1},"");}catch(x){}});});
-  lb.addEventListener("click",function(){lbClose();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")lbClose();});
-  window.addEventListener("popstate",function(){lbClose(true);});
-}catch(e){}
-try{
-  var els=document.querySelectorAll('section .wrap, .hero>div, .tile, .panel, .news, .shot, .priv');
-  els.forEach(function(el){el.classList.add('rv');});
-  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced||!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('on');});}
-  else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.08});
-  els.forEach(function(el){io.observe(el);});}
-  var nums=document.querySelectorAll('[data-count]');
-  function anim(el){
-    var target=parseFloat(el.getAttribute('data-count')),dec=parseInt(el.getAttribute('data-dec')||'0',10),suf=el.getAttribute('data-suffix')||'';
-    if(reduced||!(target>0)){return;}
-    var t0=null,dur=900;
-    function fr(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur);el.textContent=(target*(0.2+0.8*p)).toFixed(dec)+suf;if(p<1)requestAnimationFrame(fr);else el.textContent=target.toFixed(dec)+suf;}
-    requestAnimationFrame(fr);
-  }
-  if('IntersectionObserver' in window&&!reduced){var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){anim(e.target);io2.unobserve(e.target);}});},{threshold:.4});nums.forEach(function(el){io2.observe(el);});}
-}catch(e){}
-})();
-</script>
 </main>
-<footer class="suite-footer"><div><a class="brand" href="ru.html"><span class="app-logo app-tile is-detector" aria-hidden="true"><img src="assets/detector-glyph.svg" alt="" width="20" height="16"></span><span>linda</span></a><p>Локальные инструменты для текстов и файлов.</p><small>© 2026 Linda</small></div><div class="footer-links"><a href="detector-ru.html">Linda Detector</a><a href="probe-ru.html">Linda Probe</a><a href="humanizer-ru.html">Humanizer</a><a href="authorship-ru.html">Linda Trace</a></div><div class="footer-links"><a href="trust-ru.html">Доверие и приватность</a><a href="terms-ru.html">Условия</a><a href="refund-ru.html">Возвраты</a><a href="mailto:lindapro.support@proton.me">Поддержка</a></div></footer><script>
-(function(){var b=document.getElementById('burger'),h=document.getElementById('topbar');if(b&&h){function close(){h.classList.remove('open');b.setAttribute('aria-expanded','false');}b.addEventListener('click',function(){var o=h.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});h.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',close);});window.addEventListener('resize',function(){if(window.innerWidth>1000)close();});document.addEventListener('keydown',function(e){if(e.key==='Escape'){var mobile=h.classList.contains('open'),expanded=h.querySelector('details[open]');close();if(expanded){expanded.open=false;if(!mobile)expanded.querySelector('summary').focus();}if(mobile)b.focus();}});document.addEventListener('click',function(e){if(!h.contains(e.target)){close();h.querySelectorAll('details[open]').forEach(function(d){d.open=false;});}});}})();
-</script></body></html>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a class="brand" href="ru.html"><img src="assets/linda.png" alt="Linda"><strong>linda</strong></a>
+        <p class="small" style="margin-top:10px">Локальные приложения для Windows. Разработчик: Владислав Манзюк, Польша.</p>
+        <p class="small"><a href="mailto:lindapro.support@proton.me">lindapro.support@proton.me</a></p>
+      </div>
+      <div class="foot-col">
+        <h4>Приложения</h4>
+        <a href="detector-ru.html">Linda Detector</a>
+        <a href="humanizer-ru.html">Humanizer</a>
+        <a href="authorship-ru.html">Linda Trace</a>
+        <a href="probe-ru.html">Linda Probe</a>
+      </div>
+      <div class="foot-col">
+        <h4>Материалы</h4>
+        <a href="downloads-ru.html">Скачать</a>
+        <a href="updates-ru.html">Обновления</a>
+        <a href="results-ru.html">Замеры</a>
+        <a href="developers-ru.html">Разработчикам</a>
+        <a href="faq-ru.html">Вопросы</a>
+      </div>
+      <div class="foot-col">
+        <h4>Документы</h4>
+        <a href="pricing-ru.html">Лицензии</a>
+        <a href="business-ru.html">Компаниям</a>
+        <a href="trust-ru.html">Безопасность</a>
+        <a href="privacy-ru.html">Приватность</a>
+        <a href="terms-ru.html">Условия</a>
+        <a href="refund-ru.html">Возврат</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Linda. App 2.6.0.0, Pack 1.5.1. Probe 2.0.0.</span>
+      <span><a href="https://github.com/Lendarixon/Linda" target="_blank" rel="noopener">GitHub: Linda</a> · <a href="https://github.com/Lendarixon/Linda-Probe" target="_blank" rel="noopener">GitHub: Linda-Probe</a> · <a href="https://doi.org/10.5281/zenodo.24430711" target="_blank" rel="noopener">Zenodo DOI</a></span>
+    </div>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
