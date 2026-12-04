@@ -351,7 +351,7 @@
  "loc_overlap": "Wybierz osobny folder. Nie może to być obecny folder modeli ani folder wewnątrz niego lub nadrzędny.",
  "loc_reset": "Przywróć domyślny",
  "loc_saved": "Zapisano.",
- "loc_space": "W tym folderze jest za mało miejsca: potrzeba ok. 6 GB.",
+ "loc_space": "W tym folderze jest za mało miejsca: potrzeba ok. %.1f GB.",
  "loc_title": "Folder modeli",
  "loc_unavailable": "Folder modeli jest niedostępny: {path}. Wybierz inny.",
  "local_document_disagreement_note": "Dokument zawiera sygnał AI, ale lokalne oznaczenia nie wykryły pewnych fragmentów AI. Zielony udział nie dowodzi ludzkiego autorstwa.",

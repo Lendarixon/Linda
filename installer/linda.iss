@@ -14,7 +14,7 @@
   #define DisplayAppName "Linda"
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.5.0.3"
+  #define AppVersion "2.6.0.0"
 #endif
 
 [Setup]
@@ -1022,7 +1022,13 @@ begin
   if PackTraceSelected then GB := GB + 0.15;
   if PackLiteSelected then GB := GB + 1.2;
   if PackFullSelected then GB := GB + 8.0;
-  if WithCache then GB := GB * 1.5;
+  if WithCache then
+  begin
+    GB := GB * 1.5;
+    // DirectML saves an FP32 ONNX copy of each Assay network on first use: measured 10.3 GB of cache
+    // for the 5.8 GB of pack 1.5.0 models, so a GPU install needs about 16 GB, not 8.7 GB.
+    if (S = 'pro') or (S = 'both') then GB := GB + 7.5;
+  end;
   Result := GB;
 end;
 

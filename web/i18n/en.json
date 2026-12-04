@@ -351,7 +351,7 @@
  "loc_overlap": "Choose a separate folder. It cannot be the current models folder, or a folder inside or above it.",
  "loc_reset": "Back to default",
  "loc_saved": "Saved.",
- "loc_space": "Not enough space in this folder: about 6 GB needed.",
+ "loc_space": "Not enough space in this folder: about %.1f GB needed.",
  "loc_title": "Models folder",
  "loc_unavailable": "The models folder is unavailable: {path}. Choose another one.",
  "local_document_disagreement_note": "The document has an AI signal, but local markup found no confident AI passages. The green share must not be read as proof of human authorship.",

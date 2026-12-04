@@ -8,6 +8,7 @@ sequence length (every window is padded to it, the attention mask hides the padd
 and in stable FP32 mode the batch axis is frozen at 1 as well (see export(static_batch=...)) — a symbolic batch keeps ~3000 shape-plumbing nodes alive on the GPU."""
 from __future__ import annotations
 
+import gc
 import json
 import math
 from pathlib import Path
@@ -15,6 +16,19 @@ from pathlib import Path
 import numpy as np
 
 MAX_BATCH = 1  # one window per run: measured 4-6x faster than batches of 2-8 on DirectML (RX 9070 XT), lighter on memory, scores within 0.1 of the torch reference
+
+
+def decode_ort_error(exc: Exception) -> str:
+    """Decode ORT / DirectML exceptions, including cp1251/mbcs bytes inside UnicodeDecodeError."""
+    if isinstance(exc, UnicodeDecodeError) and isinstance(getattr(exc, "object", None), (bytes, bytearray)):
+        raw = bytes(exc.object)
+        for enc in ("mbcs", "cp1251", "utf-8"):
+            try:
+                return raw.decode(enc, errors="replace").strip()
+            except LookupError:
+                continue
+        return raw.decode("latin1", errors="replace").strip()
+    return f"{type(exc).__name__}: {exc}"
 
 
 def available() -> bool:
@@ -127,18 +141,73 @@ class OnnxSeqCls:
         so.log_severity_level = 3
         if self.stable:
             so.use_deterministic_compute = True
-        self.sess = ort.InferenceSession(str(onnx_path), sess_options=so, providers=self._dml_providers())
-        if 'DmlExecutionProvider' not in self.sess.get_providers():
-            self.sess = None
-            raise RuntimeError('DirectML session is unavailable; GPU inference was not started')
+        self.sess = self._create_dml_session(ort, onnx_path, so, unavailable_msg='DirectML session is unavailable; GPU inference was not started')
 
-    def _dml_providers(self) -> list:
+    def _dml_providers(self, device_id: int | None = None, disable_metacommands: bool | None = None) -> list:
         """DML provider list; stable mode pins deterministic metacommand-free dispatch.
 
         use_deterministic_compute is a SessionOptions flag only, never a provider option."""
-        if self.stable:
-            return [("DmlExecutionProvider", {"device_id": self.device_id, "disable_metacommands": "true"}), "CPUExecutionProvider"]
-        return [("DmlExecutionProvider", {"device_id": self.device_id}), "CPUExecutionProvider"]
+        did = self.device_id if device_id is None else device_id
+        dm = self.stable if disable_metacommands is None else disable_metacommands
+        if dm:
+            return [("DmlExecutionProvider", {"device_id": did, "disable_metacommands": "true"}), "CPUExecutionProvider"]
+        return [("DmlExecutionProvider", {"device_id": did}), "CPUExecutionProvider"]
+
+    def _create_dml_session(self, ort, onnx_path: Path, so, unavailable_msg: str):
+        """Create an InferenceSession on DirectML with cp1251 error decoding and recovery."""
+        def _try(did: int, dm: bool):
+            provs = self._dml_providers(device_id=did, disable_metacommands=dm)
+            s = ort.InferenceSession(str(onnx_path), sess_options=so, providers=provs)
+            if "DmlExecutionProvider" not in s.get_providers():
+                return None, unavailable_msg
+            return s, ""
+
+        last_err = ""
+        try:
+            sess, err_msg = _try(self.device_id, self.stable)
+            if sess is not None:
+                return sess
+            raise RuntimeError(err_msg)
+        except Exception as e:  # noqa: BLE001
+            last_err = decode_ort_error(e)
+            low = last_err.lower()
+            is_not_found = any(k in low for k in ("887a0002", "enumadapt", "объект не найден", "adapter"))
+            is_oom = any(k in low for k in ("8007000e", "outofmemory", "недостаточно ресурсов памяти", "недостаточно памяти"))
+            is_tdr = any(k in low for k in ("887a0006", "887a0007", "device_hung", "device_reset", "графический процессор не будет отвечать"))
+
+            if is_not_found:
+                for cand in range(6):
+                    if cand == self.device_id:
+                        continue
+                    try:
+                        sess, _ = _try(cand, self.stable)
+                        if sess is not None:
+                            self.device_id = cand
+                            return sess
+                    except Exception as e2:  # noqa: BLE001
+                        last_err = decode_ort_error(e2)
+            elif is_oom:
+                gc.collect()
+                try:
+                    sess, err_msg = _try(self.device_id, self.stable)
+                    if sess is not None:
+                        return sess
+                    last_err = err_msg
+                except Exception as e2:  # noqa: BLE001
+                    last_err = decode_ort_error(e2)
+                raise RuntimeError(f"DirectML OOM: {last_err}") from e
+            elif is_tdr and self.stable:
+                try:
+                    sess, err_msg = _try(self.device_id, False)
+                    if sess is not None:
+                        return sess
+                    last_err = err_msg
+                except Exception as e2:  # noqa: BLE001
+                    last_err = decode_ort_error(e2)
+                raise RuntimeError(f"DirectML GPU reset/hung: {last_err}") from e
+            if unavailable_msg in last_err:
+                raise RuntimeError(unavailable_msg) from e
+            raise RuntimeError(f"DirectML error: {last_err}") from e
 
     def close(self) -> None:
         self.sess = None
@@ -164,6 +233,9 @@ class OnnxSeqCls:
                    static_batch=self.static_batch)
         if not hasattr(self, "tok"):
             self.tok = AutoTokenizer.from_pretrained(str(self.model_dir))
+        if getattr(self, "release_main_for_tokens", False) and self.sess is not None:
+            self.sess = None
+            gc.collect()
         so = ort.SessionOptions()
         so.intra_op_num_threads, so.inter_op_num_threads = 4, 1
         so.add_session_config_entry("session.intra_op.allow_spinning", "0")
@@ -172,11 +244,7 @@ class OnnxSeqCls:
         so.log_severity_level = 3
         if self.stable:
             so.use_deterministic_compute = True
-        sess = ort.InferenceSession(str(path), sess_options=so,
-            providers=self._dml_providers())
-        if "DmlExecutionProvider" not in sess.get_providers():
-            raise RuntimeError("DirectML token session is unavailable")
-        self.tok_sess = sess
+        self.tok_sess = self._create_dml_session(ort, path, so, unavailable_msg="DirectML token session is unavailable")
 
     def token_scores(self, text):
         from linda_pro.voters import pro_token_scores

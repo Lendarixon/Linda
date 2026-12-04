@@ -489,7 +489,7 @@ def create_app(core: Core | None = None, token: str | None = None, port: int = 0
             return models_location.info()
         ok, key = models_location.validate(str(new))
         if not ok:
-            return err(ui18n.tr(key, lang), 400)
+            return err(ui18n.tr(key, lang, models_location.need_gb(include_cache=False)), 400)
         if body.get("move") and models_location.info()["has_models"]:
             core.move.start(old, new, before=core.engine.unload)
             return {"status": "moving"}
@@ -1392,6 +1392,7 @@ def create_app(core: Core | None = None, token: str | None = None, port: int = 0
         if core.job.running() or core.folder_lock.locked():
             return terr("err_download_running", 409)
         try:
+            core.engine.unload()
             spans = (body or {}).get("spans")
             res = humanize_pack.humanize(text, spans=spans, mode=mode, variant=variant)
         except RuntimeError as e:
@@ -1404,6 +1405,8 @@ def create_app(core: Core | None = None, token: str | None = None, port: int = 0
                 return terr("err_hum_lowmem", 409)
             if "humanizer-out-of-cpu" in msg:
                 return terr("err_hum_cpu_full", 409)
+            if "humanizer-cuda-restart" in msg:
+                return err(msg, 409)
             return err(msg, 409)
         except ValueError as e:
             return err(str(e), 400)
@@ -1480,6 +1483,8 @@ def create_app(core: Core | None = None, token: str | None = None, port: int = 0
                 return terr("err_hum_lowmem", 409)
             if "humanizer-out-of-cpu" in msg:
                 return terr("err_hum_cpu_full", 409)
+            if "humanizer-cuda-restart" in msg:
+                return err(msg, 409)
             return err(msg, 409)
         except Exception as e:  # noqa: BLE001
             return err("humanize loop failed: %s: %s" % (type(e).__name__, e), 500)

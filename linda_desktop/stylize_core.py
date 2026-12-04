@@ -11,6 +11,75 @@ _NUM=re.compile(r'\d+(?:[.,]\d+)?')
 _URL=re.compile(r'https?://\S+')
 _TERM=re.compile(r'[.!?…»"\')\]]\s*$')
 _PL=set('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ')
+_RU_DEC_BAD=re.compile(r'\b\d+[.,]\d+\s+(?:процентов|рублей|годов|лет)\b',re.I)
+_RU_INT_UNIT=re.compile(r'\b(\d+)\s+(процент(?:а|ов)?|рубл(?:ь|я|ей))\b',re.I)
+_RU_GLUED=re.compile(r'\b[а-яё]{2,}[А-ЯЁ][а-яё]{2,}\b')
+_LATIN_GLUED=re.compile(r'\b[a-z]{3,}[A-Z][a-z]{3,}\b')
+_META_PREFIX_RE=re.compile(
+    r'^(?:here\s+is\s+(?:the\s+)?(?:rewritten|edited|revised)\s+text\s*[:\-–]\s*|'
+    r'rewritten\s+text\s*[:\-–]\s*|'
+    r'вот\s+(?:переписанный|отредактированный|измен[ёе]нный)\s+текст\s*[:\-–]\s*|'
+    r'oto\s+(?:przeredagowany|poprawiony)\s+tekst\s*[:\-–]\s*)',
+    re.I,
+)
+_MD_INJECT_RE=re.compile(r'(?:\*\*[^*]+\*\*|^#{1,4}\s+)',re.M)
+
+
+def strip_meta_wrapper(cand: str) -> str:
+    """Strip stray <text>...</text> wrappers and common LLM preamble lines."""
+    c = (cand or '').strip()
+    if c.startswith('<text>') and c.endswith('</text>'):
+        c = c[6:-7].strip()
+    c = _META_PREFIX_RE.sub('', c).strip()
+    return c
+
+
+def _ru_numeral_issues(src,cand):
+    """Detect Russian decimal/integer numeral agreement errors and glued CamelCase words not present in src."""
+    issues=[]
+    src_low=src.lower()
+    for m in _RU_DEC_BAD.finditer(cand):
+        if m.group(0).lower() not in src_low:
+            issues.append('numeral_agreement')
+            break
+    if 'numeral_agreement' not in issues:
+        for m in _RU_INT_UNIT.finditer(cand):
+            # skip if part of a decimal like 1,8 процента
+            if m.start()>0 and cand[m.start()-1] in '.,':
+                continue
+            n=int(m.group(1))
+            unit=m.group(2).lower()
+            n100,n10=n%100,n%10
+            if 11<=n100<=14 or n10==0 or n10>=5:
+                want='процентов' if unit.startswith('процент') else 'рублей'
+            elif n10==1:
+                want='процент' if unit.startswith('процент') else 'рубль'
+            else:
+                want='процента' if unit.startswith('процент') else 'рубля'
+            if unit!=want and m.group(0).lower() not in src_low:
+                issues.append('numeral_agreement')
+                break
+    for m in _RU_GLUED.finditer(cand):
+        if m.group(0) not in src:
+            issues.append('glued_word')
+            break
+    return issues
+
+
+def _last_sentence_cut(src,cand):
+    """Catch candidates that end with a period but silently truncated the final sentence(s) of a multi-sentence Russian chunk."""
+    s_sents=[x.strip() for x in re.split(r'[.!?…]+',src) if x.strip()]
+    c_sents=[x.strip() for x in re.split(r'[.!?…]+',cand) if x.strip()]
+    if len(s_sents)<3 or len(c_sents)>=len(s_sents)*0.65:
+        return False
+    s_last,c_last=s_sents[-1],c_sents[-1]
+    s_nums=set(_NUM.findall(s_last))
+    c_nums=set(_NUM.findall(c_last))
+    if s_nums and (s_nums & c_nums):
+        return False
+    s_stems={w[:4].lower() for w in re.findall(r'[а-яёa-z]{5,}',s_last,re.I)}
+    c_stems={w[:4].lower() for w in re.findall(r'[а-яёa-z]{5,}',c_last,re.I)}
+    return not (s_stems & c_stems)
 
 def lang_guess(text):
     letters=[c for c in text if c.isalpha()]
@@ -61,7 +130,8 @@ def split_all(text,chunk_words=CHUNK_WORDS):
     return out[:MAX_SPANS]
 
 def candidate_problems(src,cand,similarity=MAX_SIMILARITY):
-    s,c=src.strip(),cand.strip()
+    s=src.strip()
+    c=strip_meta_wrapper(cand)
     if not c:return ['empty']
     bad=[]
     if re.sub(r'\W+','',s.lower())==re.sub(r'\W+','',c.lower()):bad.append('identical')
@@ -69,20 +139,35 @@ def candidate_problems(src,cand,similarity=MAX_SIMILARITY):
     if sorted(_NUM.findall(s))!=sorted(_NUM.findall(c)):bad.append('numbers_changed')
     if sorted(_URL.findall(s))!=sorted(_URL.findall(c)):bad.append('urls_changed')
     if _TERM.search(s) and not _TERM.search(c):bad.append('truncation_suspect')
+    elif lang_guess(s)=='ru' and _last_sentence_cut(s,c):bad.append('truncation_suspect')
     if '\n' in c and '\n' not in s:bad.append('layout_changed')
-    if lang_guess(c)!=lang_guess(s):bad.append('language_changed')
+    if _MD_INJECT_RE.search(c) and not _MD_INJECT_RE.search(s):bad.append('markdown_injected')
+    lg=lang_guess(s)
+    if lang_guess(c)!=lg:bad.append('language_changed')
+    if lg=='ru':bad.extend(_ru_numeral_issues(s,c))
+    else:
+        for m in _LATIN_GLUED.finditer(c):
+            if m.group(0) not in s:
+                bad.append('glued_word')
+                break
     if not bad and difflib.SequenceMatcher(None,s,c).ratio()>similarity:bad.append('too_similar')
     return bad
 
-def pick(src,candidates):
-    """Лучший из годных (ближайший по длине к исходнику) или None и причины отказа."""
+def pick_best_candidate(src,candidates):
+    """Лучший из годных: сперва валидация без обёрток, затем естественная степень переработки (~0.68 similarity) и баланс длины."""
+    s=src.strip()
     good=[];why=set()
-    for c in candidates:
-        p=candidate_problems(src,c)
+    for raw in candidates:
+        c=strip_meta_wrapper(raw)
+        p=candidate_problems(s,c)
         if p:why.update(p)
-        else:good.append(c.strip())
+        else:good.append(c)
     if not good:return None,sorted(why)
-    return min(good,key=lambda c:abs(len(c)-len(src.strip()))),[]
+    return min(good,key=lambda c:abs(difflib.SequenceMatcher(None,s,c).ratio()-0.68)+0.15*abs(len(c)-len(s))/max(1,len(s))),[]
+
+def pick(src,candidates):
+    """Совместимая обёртка над pick_best_candidate."""
+    return pick_best_candidate(src,candidates)
 
 def stylize_text(text,spans,generate,n=4):
     """generate(list[str],n)->list[list[str]]. Фрагмент без годного варианта остаётся исходным."""

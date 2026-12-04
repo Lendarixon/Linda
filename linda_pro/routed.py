@@ -138,6 +138,21 @@ class ModelPool:
                 close()
         self.items, self.order = {}, []
 
+    def evict_for_tokens(self, keep_key: str) -> None:
+        """Evict other resident models before loading a token-markup session when VRAM budget is tight."""
+        need = self.size(keep_key)
+        if not need or sum(self.resident_size(k) for k in self.items) + need <= self.budget:
+            return
+        for old in [k for k in list(self.order) if k != keep_key]:
+            v = self.items.pop(old, None)
+            if old in self.order:
+                self.order.remove(old)
+            close = getattr(v, "close", None)
+            if callable(close):
+                close()
+        import gc
+        gc.collect()
+
 
 class RoutedLindaPro:
     routed = True

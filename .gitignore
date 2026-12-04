@@ -19,3 +19,6 @@ test_profile/
 test_runs/
 evidence/
 installer/
+
+# internal reports and leads: never commit
+_private/

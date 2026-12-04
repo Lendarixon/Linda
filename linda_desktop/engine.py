@@ -151,6 +151,38 @@ def _adapters() -> list[dict]:
     return [{"name": n, "vram": vram.get(n, 0), "discrete": bool(_DISCRETE.search(n)) or vram.get(n, 0) >= int(1.5 * 2**30)} for n in _adapter_names()]
 
 
+def _gpu_vram_mb(idx: int = 0) -> int:
+    """Dedicated VRAM in MB for adapter `idx` from Windows registry (0 if unknown)."""
+    try:
+        ads = _adapters()
+        if 0 <= idx < len(ads):
+            return int(ads[idx].get("vram", 0)) // (1024 * 1024)
+        if ads:
+            return int(ads[0].get("vram", 0)) // (1024 * 1024)
+    except Exception:  # noqa: BLE001
+        pass
+    return 0
+
+
+def _default_vram_budget_mb(device: str, idx: int = 0) -> int:
+    """Safe ModelPool VRAM budget (MB) based on actual GPU memory.
+
+    4 GB cards (e.g. GTX 1650 SUPER) get 2000 MB (1 FP32 voter at a time);
+    6-8 GB cards (e.g. RTX 5060) get 3200 MB (evicts before loading tok_sess);
+    12+ GB cards get 5200 MB. Unknown VRAM defaults to 3200 MB.
+    """
+    if device == "cpu":
+        return 9000
+    vram_mb = _gpu_vram_mb(idx)
+    if vram_mb <= 0:
+        return 3200
+    if vram_mb <= 4600:
+        return 2000
+    if vram_mb <= 9000:
+        return 3200
+    return 5200
+
+
 def _wmi_names() -> list[str]:
     if os.name != "nt":
         return []
@@ -300,6 +332,15 @@ class Engine:
     def unload(self) -> None:
         with self.lock:
             self._close_dets(self.dets)
+            if self._seg is not None:
+                try:
+                    self._seg.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                self._seg = None
+            cache = getattr(self, "_result_cache", None)
+            if cache is not None:
+                cache.clear()
             self.dets = None
             self._backend = None
             self._routed_lang = None
@@ -307,6 +348,13 @@ class Engine:
             # Factory caches form cycles; release GPU sessions on device changes.
             import gc
             gc.collect()
+            try:
+                import torch  # noqa: PLC0415
+
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            except Exception:  # noqa: BLE001
+                pass
             self.device = pick_device(load_settings().get('device','auto'))
             self.gpu_error = ''
             self.state = {"phase": "idle", "error": ""}
@@ -359,12 +407,15 @@ class Engine:
             if device == "dml":
                 from . import onnx_gpu
 
-                return onnx_gpu.OnnxSeqCls(d, cache_dir, idx, fp16=False, stable=True)
+                voter = onnx_gpu.OnnxSeqCls(d, cache_dir, idx, fp16=False, stable=True)
+                vram_mb = _gpu_vram_mb(idx)
+                voter.release_main_for_tokens = (vram_mb == 0 or vram_mb <= 8600)
+                return voter
             if device == "cuda":
                 return FastSeqCls(d, batch=8, device="cuda", force_fp32=True)
             return FastSeqCls(d, batch=8, device="cpu")
 
-        budget = int(settings.get("vram_budget_mb", 9000 if device == "cpu" else 5200))
+        budget = int(settings.get("vram_budget_mb") or _default_vram_budget_mb(device, idx))
         sizes = {key: 2 * size for key, size in table.get("size_mb_fp16", {"essay": 870, "multi": 560}).items()}
         pool = ModelPool(make, sizes, budget)
         tier = "speed" if self.tier == "speed" else None
@@ -394,7 +445,9 @@ class Engine:
         except Exception as e:  # noqa: BLE001
             if self.device != "dml":
                 raise
-            self.gpu_error = f"{type(e).__name__}: {e}"
+            from . import onnx_gpu
+
+            self.gpu_error = onnx_gpu.decode_ort_error(e)
             self.device = "cpu"
             dets["sensitive"].pool.clear()
             dets = self._routed_detectors(table_path, settings)
@@ -424,7 +477,9 @@ class Engine:
             try:
                 dets = self._dml_detectors(core, settings)
             except Exception as e:  # noqa: BLE001
-                self.gpu_error = f"{type(e).__name__}: {e}"
+                from . import onnx_gpu
+
+                self.gpu_error = onnx_gpu.decode_ort_error(e)
                 self.device = "cpu"
                 dets = make_detectors("cpu")
         else:
@@ -435,7 +490,9 @@ class Engine:
         except Exception as e:  # noqa: BLE001
             if self.device != "dml":
                 raise
-            self.gpu_error = f"{type(e).__name__}: {e}"  # the GPU path failed (export, driver): use the CPU instead
+            from . import onnx_gpu
+
+            self.gpu_error = onnx_gpu.decode_ort_error(e)  # the GPU path failed (export, driver): use the CPU instead
             self.device = "cpu"
             self.state = {"phase": "loading", "error": "", "note": ""}
             dets = make_detectors("cpu")
@@ -699,7 +756,8 @@ class Engine:
     CPU_SMOOTH_MAX_WORDS = 700  # automatic mode on a CPU: sliding windows up to this length (about 10 s), longer texts use the fast block colouring
     SMOOTH_WINDOW, SMOOTH_MIN_STEP, SMOOTH_MAX_WINDOWS = 300, 75, 16
 
-    SEGMENTER_DIR = "seg_l14"  # qa_models/models/seg_l14: one-pass token segmenter (opt-in mode)
+    SEGMENTER_DIRS = ("seg_v3", "seg_l14")  # models/seg_v3 (1.5.1) or models/seg_l14 (1.4.x)
+    SEGMENTER_DIR = "seg_v3"
     _seg = None
     doc_lang = None  # language reported for the document being analysed (never the backend)
 
@@ -756,10 +814,15 @@ class Engine:
         return voter, info
 
     def segmenter_dir(self) -> Path:
-        return Path(config.models_root()) / "models" / self.SEGMENTER_DIR
+        base = Path(config.models_root()) / "models"
+        for name in self.SEGMENTER_DIRS:
+            d = base / name
+            if (d / "onnx" / "model.onnx").is_file() and (d / "tokenizer.json").is_file():
+                return d
+        return base / self.SEGMENTER_DIR
 
     def segmenter_available(self) -> bool:
-        """The opt-in segmenter is offered only when its files are installed."""
+        """The one-pass segmenter is available when seg_v3 or seg_l14 files are installed."""
         try:
             d = self.segmenter_dir()
             return (d / "onnx" / "model.onnx").is_file() and (d / "tokenizer.json").is_file()
@@ -819,6 +882,11 @@ class Engine:
                 pass  # capability probing may fail too; preserve legacy fallback
         if s == "tokens":
             s = "auto"
+        # 2.6.0.0: in Pro auto mode, prefer the one-pass seg_v3 segmenter when installed
+        # (F1 0.954 across EN/PL/RU vs 0.425 for v2 token heads, 183 ms/doc CPU).
+        if s == "auto" and allow_tokens and "segmenter" not in skip and getattr(self, "tier", "full") != "speed":
+            if self.segmenter_available():
+                return "segmenter"
         # Pro, auto, a validated v2 head installed for this voice/language: the token
         # path is the more accurate markup source (see the docstring numbers). The head
         # must match the *reported* document language (res), never the routed backend.
@@ -854,8 +922,25 @@ class Engine:
                     n += 1
         return n
 
-    def run(self, text: str, mode: str = "sensitive", models: list | None = None, cancellable: bool = False, cancel: threading.Event | None = None, progress=None) -> dict:
+    def _cache_key(self, text: str, mode: str, models: list | None) -> tuple:
+        import hashlib
+
+        s = load_settings()
+        return (
+            id(self.dets),
+            hashlib.sha256(text.encode("utf-8", errors="replace")).hexdigest(),
+            mode,
+            tuple(models or ()),
+            getattr(self, "tier", None),
+            s.get("sentences", "auto"),
+            s.get("device", "auto"),
+            bool(getattr(self, "both", False)),
+        )
+
+    def run(self, text: str, mode: str = "sensitive", models: list | None = None, cancellable: bool = False, cancel: threading.Event | None = None, progress=None, no_cache: bool = False) -> dict:
         """Одна проверка за раз. cancellable=True: её можно прервать (новый текст в окне одной проверки); пакетные проверки не отменяются."""
+        import copy
+        from collections import OrderedDict
         from linda_pro import voters as _voters
 
         job = {"cancel": cancel if cancel is not None else threading.Event(), "cancellable": cancellable}
@@ -865,11 +950,30 @@ class Engine:
             with self.lock:
                 if job["cancel"].is_set():
                     raise _voters.Cancelled()
+                cache = getattr(self, "_result_cache", None)
+                if cache is None:
+                    cache = OrderedDict()
+                    self._result_cache = cache
+                ckey = None if no_cache else self._cache_key(text, mode, models)
+                if ckey is not None and ckey in cache:
+                    cache.move_to_end(ckey)
+                    hit = copy.deepcopy(cache[ckey])
+                    hit["cached"] = True
+                    self._progress_cb = progress
+                    try:
+                        self._emit(100, "done")
+                    finally:
+                        self._progress_cb = None
+                    return hit
                 _voters.CANCEL = job["cancel"].is_set
                 self._progress_cb = progress
                 try:
                     result = self._run_locked(text, mode, models)
                     _voters.check_cancel()
+                    if ckey is not None and isinstance(result, dict) and not result.get("error"):
+                        cache[ckey] = copy.deepcopy(result)
+                        while len(cache) > 64:
+                            cache.popitem(last=False)
                     self._emit(100, "done")
                     return result
                 finally:
@@ -977,6 +1081,17 @@ class Engine:
             if gran in ("hybrid", "context") and Engine.sentence_mode(self, nwords, det) == "tokens" and spans:
                 from linda_pro.voters import Cancelled, SpeedOnnx, load_token_head
                 try:
+                    pool = getattr(det, "pool", None)
+                    if pool is not None and hasattr(pool, "evict_for_tokens"):
+                        essay_key = None
+                        try:
+                            tier_fn = getattr(det, "tier", None)
+                            if callable(tier_fn):
+                                tinfo = tier_fn(self.document_language(det))
+                                essay_key = next((k for k in tinfo.get("voters", ()) if k.startswith("essay")), None)
+                        except Exception:  # noqa: BLE001
+                            pass
+                        pool.evict_for_tokens(essay_key or "essay_m")
                     voter = det._factory("linda_essay")
                     reuse = getattr(voter, "token_scores_reuse", None)
                     tokens = reuse(text, known_tokens) if getattr(self, "tier", "full") == "speed" and callable(reuse) else voter.token_scores(text)
@@ -1213,6 +1328,14 @@ class Engine:
             res["sentence_stats"] = {"total": len(sentences), **cnt, "ai_pct": round(cnt["ai"] / len(sentences) * 100) if sentences else 0,
                                      "granularity": {"tokens": "tokens", "hybrid": "hybrid", "full": "sentence", "context": "context", "smooth": "smooth", "windows": "window", "segmenter": "segment"}[gran],
                                      "thresholds": {"ai": thr_ai, "uncertain": thr_unc}}
+            res["markup_backend"] = (
+                "segmenter_v3" if seg_mode else
+                "lite_tokens" if lite_reuse else
+                "tokens" if (token_rows is not None and gran == "tokens") else
+                "windows" if gran == "windows" else
+                gran
+            )
+            res["markup_source"] = res["markup_backend"]
             res["sentence_stats"]["sources"] = ["ensemble"] if getattr(self, "tier", "full") == "speed" else ["ensemble", "essay", "multi"]
             if models and len(models) < 3:
                 # NOTE: len(models)==1 never reaches here — it returns early
